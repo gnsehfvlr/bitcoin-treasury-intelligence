@@ -62,7 +62,7 @@ async def sec_companyfacts(cik: str, user_agent: str):
     """Standard XBRL facts only; custom BTC taxonomy is absent from Company Facts."""
     if not re.fullmatch(r"\d{10}", cik):
         raise ValueError("CIK must contain ten digits")
-    if not user_agent or "@" not in user_agent:
+    if not user_agent or "@" not in user_agent or "example.com" in user_agent.lower():
         raise ValueError("SEC_USER_AGENT must identify a contact email")
     raw = await bounded_get(
         f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", user_agent

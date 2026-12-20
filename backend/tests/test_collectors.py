@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.collectors import BTC_ADDRESS, bounded_get, parse_mara_q3_2026
+from app.collectors import BTC_ADDRESS, bounded_get, parse_mara_q3_2026, sec_companyfacts
 
 
 def test_parse_explicit_filing_sentence():
@@ -26,3 +26,9 @@ async def test_reject_untrusted_url():
 def test_address_gate():
     assert BTC_ADDRESS.fullmatch("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")
     assert not BTC_ADDRESS.fullmatch("not-an-address")
+
+
+@pytest.mark.asyncio
+async def test_sec_placeholder_contact_is_rejected_before_network_access():
+    with pytest.raises(ValueError, match="contact email"):
+        await sec_companyfacts("0001050446", "Operator test@example.com")

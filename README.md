@@ -90,7 +90,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open `http://localhost:3000` and `http://localhost:8000/docs`. GitHub Actions successfully built the Docker images, but **the Compose stack was not started in the development environment** and still needs a clean-host runtime check. See [deployment notes](docs/deployment.md).
+Open `http://localhost:3000` and `http://localhost:8000/docs`. GitHub Actions [built and started the Compose stack](https://github.com/gnsehfvlr/bitcoin-treasury-intelligence/actions/runs/50670486271) on a clean Linux runner, then checked PostgreSQL, the API, the web page, and the sourced company total. The Windows development host had no Docker installation. See [deployment notes](docs/deployment.md).
 
 ### Manual installation (verified with Python 3.12 and Node 22)
 
@@ -123,7 +123,7 @@ On Windows PowerShell, set `$env:PYTHONPATH='backend'` before running Uvicorn. `
 | `NEXT_PUBLIC_API_URL` | Browser API base URL, set at build time | `http://localhost:8000` |
 | `POSTGRES_PASSWORD` | Compose database password | Local-only example |
 
-Do not commit `.env`. The example SEC contact must be replaced with a real contact before SEC collection.
+Do not commit `.env`. `SEC_USER_AGENT` is blank by default; set a real operator contact before SEC collection.
 
 ## Usage and API
 
@@ -163,7 +163,7 @@ The browser tests require both servers running and a Playwright Chromium install
 
 ## Known limitations and roadmap
 
-This preview does **not** implement automated global company discovery, a licensed stock price feed, historical mNAV, full capital structure analysis, verified corporate wallet monitoring, AI-generated narrative, alert delivery, an RSS feed, general revision ingestion, or ten-company validation. The rule-based company notes are the only intelligence summaries. The database schema has no migration manager yet. Docker images build in CI; a clean-host Compose startup and production deployment remain unverified.
+This preview does **not** implement automated global company discovery, a licensed stock price feed, historical mNAV, full capital structure analysis, verified corporate wallet monitoring, AI-generated narrative, alert delivery, an RSS feed, general revision ingestion, or ten-company validation. The rule-based company notes are the only intelligence summaries. The database schema has no migration manager yet. A clean-runner Compose startup passed in CI; production deployment and operations checks remain unverified.
 
 Next milestones are: (1) a compliant equity data source and time-aligned market cap history, (2) at least ten primary-source company reconciliations, (3) official wallet evidence and multi-explorer validation, (4) filing discovery and amendment-aware ingestion, (5) alert delivery, database migrations and production operations checks. A `v1.0.0` release should follow these gates, not precede them.
 
