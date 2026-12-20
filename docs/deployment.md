@@ -4,4 +4,4 @@
 
 For public deployment, provide a real `SEC_USER_AGENT`, change `POSTGRES_PASSWORD`, terminate TLS at a reverse proxy, restrict database networking, apply request rate limiting, and schedule `pg_dump` backups. Capture service logs and alert on failed BTC price refreshes and stale disclosures. Do not publish a market cap or mNAV without an equity data license and timestamp matching.
 
-The current Docker configuration has not been executed in this Windows environment because Docker is unavailable. Verify it on a Docker host before using it in production. Schema migrations and high availability are not implemented.
+The Docker images built successfully in [GitHub Actions](https://github.com/gnsehfvlr/bitcoin-treasury-intelligence/actions/runs/50668408220). The Compose stack has not been started in this Windows environment because Docker is unavailable. Verify startup, database persistence, and health checks on a Docker host before using it in production. Schema migrations and high availability are not implemented.

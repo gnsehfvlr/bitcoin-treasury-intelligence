@@ -8,7 +8,7 @@
 
 [![MIT License](https://img.shields.io/badge/license-MIT-f7931a)](LICENSE) [![CI](https://github.com/gnsehfvlr/bitcoin-treasury-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/gnsehfvlr/bitcoin-treasury-intelligence/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/Python-3.12-3776ab) ![Next.js](https://img.shields.io/badge/Next.js-16-111820)
 
-Bitcoin Treasury Intelligence is an open-source research platform for corporate Bitcoin holdings, disclosures, valuation and evidence relationships. The current release is a **four-company research preview**. It has a real database and live BTC price feed, but it is not yet a comprehensive global treasury dataset or a production-grade investment data service.
+Bitcoin Treasury Intelligence is an open-source research platform for corporate Bitcoin holdings, disclosures, valuation and evidence relationships. The current repository is a **four-company research preview**. It has a real database and live BTC price feed, but it is not yet a comprehensive global treasury dataset or a production-grade investment data service.
 
 ## Why this project?
 
@@ -89,7 +89,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open `http://localhost:3000` and `http://localhost:8000/docs`. **Docker could not be executed in the development environment used for this preview**; the Compose configuration is supplied but still needs validation on a Docker host. See [deployment notes](docs/deployment.md).
+Open `http://localhost:3000` and `http://localhost:8000/docs`. GitHub Actions successfully built the Docker images, but **the Compose stack was not started in the development environment** and still needs a clean-host runtime check. See [deployment notes](docs/deployment.md).
 
 ### Manual installation (verified with Python 3.12 and Node 22)
 
@@ -158,11 +158,11 @@ npm audit --audit-level=high
 E2E_BASE_URL=http://localhost:3000 npx playwright test
 ```
 
-The browser tests require both servers running and a Playwright Chromium installation (`npx playwright install chromium`). Live tests require external network access; the SEC test additionally requires a real contact User-Agent. The GitHub Actions workflow runs deterministic backend tests, frontend checks, Playwright, Docker build, dependency audit and secret scanning. A workflow file is not proof that remote CI has passed.
+The browser tests require both servers running and a Playwright Chromium installation (`npx playwright install chromium`). Live tests require external network access; the SEC test additionally requires a real contact User-Agent. The GitHub Actions workflow runs deterministic backend tests, frontend checks, Playwright, Docker build, dependency audit and secret scanning. Its [first complete run passed](https://github.com/gnsehfvlr/bitcoin-treasury-intelligence/actions/runs/50668408220). See the [verification record](docs/verification.md) for exact test counts and remaining checks.
 
 ## Known limitations and roadmap
 
-This preview does **not** implement automated global company discovery, a licensed stock price feed, historical mNAV, full capital structure analysis, verified corporate wallet monitoring, AI-generated narrative, alert delivery, an RSS feed, general revision ingestion, or ten-company validation. The rule-based company notes are the only intelligence summaries. The database schema has no migration manager yet. Docker and remote CI remain unverified until run in their respective environments.
+This preview does **not** implement automated global company discovery, a licensed stock price feed, historical mNAV, full capital structure analysis, verified corporate wallet monitoring, AI-generated narrative, alert delivery, an RSS feed, general revision ingestion, or ten-company validation. The rule-based company notes are the only intelligence summaries. The database schema has no migration manager yet. Docker images build in CI; a clean-host Compose startup and production deployment remain unverified.
 
 Next milestones are: (1) a compliant equity data source and time-aligned market cap history, (2) at least ten primary-source company reconciliations, (3) official wallet evidence and multi-explorer validation, (4) filing discovery and amendment-aware ingestion, (5) alert delivery, database migrations and production operations checks. A `v1.0.0` release should follow these gates, not precede them.
 
