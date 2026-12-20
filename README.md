@@ -159,7 +159,7 @@ npm audit --audit-level=high
 E2E_BASE_URL=http://localhost:3000 npx playwright test
 ```
 
-The browser tests require both servers running and a Playwright Chromium installation (`npx playwright install chromium`). Live tests require external network access; the SEC test additionally requires a real contact User-Agent. The GitHub Actions workflow runs deterministic backend tests, frontend checks, Playwright, Docker build, dependency audit and secret scanning. Its [first complete run passed](https://github.com/gnsehfvlr/bitcoin-treasury-intelligence/actions/runs/50668408220). See the [verification record](docs/verification.md) for exact test counts and remaining checks.
+The browser tests require both servers running and a Playwright Chromium installation (`npx playwright install chromium`). Live tests require external network access; the SEC test additionally requires a real contact User-Agent. The GitHub Actions workflow runs deterministic backend tests, frontend checks, Playwright, Docker Compose startup, dependency audit and secret scanning. The [latest verified code run passed](https://github.com/gnsehfvlr/bitcoin-treasury-intelligence/actions/runs/50670697933). See the [verification record](docs/verification.md) for exact test counts and remaining checks.
 
 ## Known limitations and roadmap
 
