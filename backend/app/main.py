@@ -51,6 +51,17 @@ def num(value):
     return str(value) if value is not None else None
 
 
+def as_utc(value: datetime) -> datetime:
+    """SQLite drops timezone offsets; stored timestamps are always UTC."""
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def iso_utc(value: datetime) -> str:
+    return as_utc(value).isoformat().replace("+00:00", "Z")
+
+
 def latest_price(db: Session):
     return db.scalar(
         select(Price).where(Price.symbol == "BTC").order_by(desc(Price.observed_at))
@@ -137,12 +148,12 @@ def company_view(db: Session, company: Company, price: Price | None):
             "title": evidence.title,
             "publisher": evidence.publisher,
             "type": evidence.source_type,
-            "checked_at": evidence.checked_at.isoformat(),
+            "checked_at": iso_utc(evidence.checked_at),
         }
         if evidence
         else None,
         "confidence": holding.confidence if holding else None,
-        "btc_price_as_of": price.observed_at.isoformat() if price else None,
+        "btc_price_as_of": iso_utc(price.observed_at) if price else None,
     }
 
 
@@ -165,7 +176,7 @@ async def refresh_btc_price():
                 previous = latest_price(db)
                 if (
                     previous is None
-                    or previous.observed_at.replace(tzinfo=timezone.utc) < observed
+                    or as_utc(previous.observed_at) < observed
                 ):
                     db.add(
                         Price(
@@ -229,7 +240,7 @@ def health(db: Session = Depends(db_session)):
     return {
         "status": "ok",
         "btc_price_available": bool(price),
-        "time": datetime.now(timezone.utc).isoformat(),
+        "time": iso_utc(datetime.now(timezone.utc)),
     }
 
 
@@ -247,9 +258,9 @@ def overview(db: Session = Depends(db_session)):
         "total_value_usd": num(value),
         "share_of_supply": num(ratio(holdings, SUPPLY)),
         "btc_price_usd": num(price.price) if price else None,
-        "btc_price_as_of": price.observed_at.isoformat() if price else None,
+        "btc_price_as_of": iso_utc(price.observed_at) if price else None,
         "btc_price_stale": abs(
-            (datetime.now(timezone.utc) - price.observed_at.replace(tzinfo=timezone.utc)).total_seconds()
+            (datetime.now(timezone.utc) - as_utc(price.observed_at)).total_seconds()
         ) > 1800 if price else True,
         "btc_price_source": price.source_url if price else None,
         "companies": sorted(

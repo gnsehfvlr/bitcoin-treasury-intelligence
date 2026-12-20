@@ -47,6 +47,7 @@ def test_overview_and_source_provenance():
         data = result.json()
         assert data["tracked_companies"] == 4
         assert data["btc_price_stale"] is False
+        assert data["btc_price_as_of"].endswith("Z")
         assert data["total_btc"] == "943021.00000000"
         assert Decimal(data["total_value_usd"]) == Decimal("47151050000")
         strategy = next(row for row in data["companies"] if row["ticker"] == "MSTR")
@@ -59,7 +60,8 @@ def test_overview_and_source_provenance():
             row["source"]["url"].startswith("https://") for row in data["companies"]
         )
         assert all(
-            row["source"]["checked_at"].startswith("2026-12-21")
+            row["source"]["checked_at"].startswith("2026-12-20T18:39")
+            and row["source"]["checked_at"].endswith("Z")
             for row in data["companies"]
         )
     app.dependency_overrides.clear()

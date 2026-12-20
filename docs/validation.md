@@ -1,6 +1,6 @@
 # Validation log
 
-Validation date: 2026-12-21. This is a **research preview**, not the requested ten-company financial validation. Four companies have source-linked holdings. Three live integration tests passed; the SEC probe was skipped because a real `SEC_USER_AGENT` was not configured and direct SEC requests returned 403 in this environment.
+Validation date: 2026-12-21 KST (2026-12-20 UTC). This is a **research preview**, not the requested ten-company financial validation. Four companies have source-linked holdings. Three live integration tests passed; the SEC probe was skipped because a real `SEC_USER_AGENT` was not configured and direct SEC requests returned 403 in this environment.
 
 | Company | Source metric and as-of | Platform value | Reference | Difference | Status |
 | --- | --- | ---: | ---: | ---: | --- |

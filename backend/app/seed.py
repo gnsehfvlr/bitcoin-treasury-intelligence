@@ -113,9 +113,9 @@ def seed(db):
                 publisher=row[1],
                 title=row[2],
                 source_type=row[3],
-                # Curated records were reviewed on this date. A fresh deployment
-                # must not imply that sources were rechecked at startup.
-                checked_at=datetime(2026, 12, 21, tzinfo=timezone.utc),
+                # The initial records were cataloged after review at this UTC
+                # time (2026-12-21 local). A new deployment is not a recheck.
+                checked_at=datetime(2026, 12, 20, 18, 39, tzinfo=timezone.utc),
             )
             db.add(item)
             db.flush()
