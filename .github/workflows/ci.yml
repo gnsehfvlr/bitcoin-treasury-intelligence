@@ -65,6 +65,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build
+      - run: docker compose up -d --build
+      - name: Verify the running Compose stack
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/health >/dev/null && curl -fsS http://localhost:3000/ >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/health
+          curl -fsS http://localhost:3000/ >/dev/null
+          curl -fsS http://localhost:8000/api/overview | python -c 'import json,sys; data=json.load(sys.stdin); assert data["tracked_companies"] == 4 and data["total_btc"] == "943021.00000000"'
+      - if: always()
+        run: docker compose logs --no-color --tail=100
+      - if: always()
+        run: docker compose down -v --remove-orphans
   secrets:
     runs-on: ubuntu-latest
     steps:
