@@ -215,7 +215,7 @@ app.add_middleware(
         x.strip()
         for x in os.getenv(
             "CORS_ORIGINS",
-            "http://localhost:3000,http://localhost:3001,http://localhost:3002",
+            "http://localhost:3000,http://localhost:3001,http://localhost:3002,http://127.0.0.1:3000,http://127.0.0.1:3001,http://127.0.0.1:3002",
         ).split(",")
     ],
     allow_methods=["GET", "POST"],
@@ -248,6 +248,9 @@ def overview(db: Session = Depends(db_session)):
         "share_of_supply": num(ratio(holdings, SUPPLY)),
         "btc_price_usd": num(price.price) if price else None,
         "btc_price_as_of": price.observed_at.isoformat() if price else None,
+        "btc_price_stale": abs(
+            (datetime.now(timezone.utc) - price.observed_at.replace(tzinfo=timezone.utc)).total_seconds()
+        ) > 1800 if price else True,
         "btc_price_source": price.source_url if price else None,
         "companies": sorted(
             rows, key=lambda row: D(row["btc_holdings"]) or Decimal(0), reverse=True

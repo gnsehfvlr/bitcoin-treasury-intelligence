@@ -85,3 +85,18 @@ test("API error displays retry state", async ({ page }) => {
   await expect(page.locator(".notice[role=alert]")).toContainText("data API is unavailable");
   await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
 });
+
+test("graph API failure preserves the sourced overview", async ({ page }) => {
+  await page.route("**/api/graph", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.getByText("Global Treasury Dashboard")).toBeVisible();
+  await expect(page.getByText("943,021").first()).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("graph data is temporarily unavailable");
+});
+
+test("company API failure shows an actionable error", async ({ page }) => {
+  await page.route("**/api/companies/TSLA", (route) => route.abort());
+  await page.goto("/companies/TSLA");
+  await expect(page.locator(".notice[role=alert]")).toContainText("Company data is unavailable");
+  await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
+});

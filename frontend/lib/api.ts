@@ -18,7 +18,7 @@ export type Company = {
 };
 export type Event = { id: number; company: string; ticker: string; kind: string; period_start: string | null; period_end: string | null; announced_at: string; btc: string | null; resulting_btc: string | null; note: string | null; source_url: string };
 export type Wallet = { address: string; attribution: string; custodian: string | null; confirmed_sats: number | null; source_url: string };
-export type Overview = { tracked_companies: number; companies_with_holdings: number; total_btc: string; total_value_usd: string | null; share_of_supply: string; btc_price_usd: string | null; btc_price_as_of: string | null; btc_price_source: string | null; companies: Company[]; scope_note: string };
+export type Overview = { tracked_companies: number; companies_with_holdings: number; total_btc: string; total_value_usd: string | null; share_of_supply: string; btc_price_usd: string | null; btc_price_as_of: string | null; btc_price_stale: boolean; btc_price_source: string | null; companies: Company[]; scope_note: string };
 export type Graph = { nodes: { id: string; label: string; type: string; ticker?: string }[]; edges: { id: string; source: string; target: string; type: string; evidence_url: string | null; as_of: string | null; confidence: string; btc?: string }[] };
 
 export async function getJSON<T>(path: string): Promise<T> {

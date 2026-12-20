@@ -53,29 +53,41 @@ export default function AppShell() {
   const [activity, setActivity] = useState<Event[]>([]);
   const [graph, setGraph] = useState<Graph | null>(null);
   const [detail, setDetail] = useState<Company | null>(null);
+  const [detailErrorTicker, setDetailErrorTicker] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [partialError, setPartialError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const ticker = pathname.startsWith("/companies/") ? decodeURIComponent(pathname.split("/")[2] || "") : null;
+  const priceStale = overview?.btc_price_stale ?? false;
 
   useEffect(() => {
     let alive = true;
-    Promise.all([getJSON<Overview>("/api/overview"), getJSON<Event[]>("/api/activity"), getJSON<Graph>("/api/graph")])
-      .then(([o, a, g]) => { if (alive) { setOverview(o); setActivity(a); setGraph(g); setError(null); } })
-      .catch((e) => { if (alive) setError(e.message); });
+    Promise.allSettled([getJSON<Overview>("/api/overview"), getJSON<Event[]>("/api/activity"), getJSON<Graph>("/api/graph")])
+      .then(([o, a, g]) => {
+        if (!alive) return;
+        if (o.status === "fulfilled") { setOverview(o.value); setError(null); }
+        else setError("Overview request failed");
+        if (a.status === "fulfilled") setActivity(a.value);
+        if (g.status === "fulfilled") setGraph(g.value);
+        setPartialError(a.status === "rejected" || g.status === "rejected" ? "Some activity or graph data is temporarily unavailable. Retry to refresh it." : null);
+      });
     return () => { alive = false; };
   }, [refresh]);
   useEffect(() => {
     if (!ticker) return;
     let alive = true;
-    getJSON<Company>(`/api/companies/${encodeURIComponent(ticker)}`).then((d) => { if (alive) setDetail(d); }).catch((e) => { if (alive) setError(e.message); });
+    getJSON<Company>(`/api/companies/${encodeURIComponent(ticker)}`)
+      .then((d) => { if (alive) { setDetail(d); setDetailErrorTicker(null); } })
+      .catch(() => { if (alive) setDetailErrorTicker(ticker); });
     return () => { alive = false; };
   }, [ticker, refresh]);
 
-  return <div className="shell"><header className="topbar"><Link href="/" className="brand"><span className="brand-mark">₿</span><span>BITCOIN TREASURY <span className="orange-text">INTELLIGENCE</span></span></Link><div className="top-right"><span className="hide-mobile">BTC / USD</span><span className="price"><span className="live-dot" />{usd(overview?.btc_price_usd)}</span><span className="hide-mobile">{overview?.btc_price_as_of ? new Date(overview.btc_price_as_of).toLocaleString("en-US", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" }) + " UTC" : "Price unavailable"}</span></div></header>
+  return <div className="shell"><header className="topbar"><Link href="/" className="brand"><span className="brand-mark">₿</span><span>BITCOIN TREASURY <span className="orange-text">INTELLIGENCE</span></span></Link><div className="top-right"><span className="hide-mobile">BTC / USD</span><span className="price"><span className="live-dot" />{usd(overview?.btc_price_usd)}</span>{priceStale && <span className="tag">STALE</span>}<span className="hide-mobile">{overview?.btc_price_as_of ? new Date(overview.btc_price_as_of).toLocaleString("en-US", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" }) + " UTC" : "Price unavailable"}</span></div></header>
     <div className="layout"><nav className="sidebar" aria-label="Primary navigation"><div className="sidebar-label">Workspace</div>{NAV.map(([path, label, Icon]) => <Link className={`navlink ${pathname === path || (path === "/companies" && !!ticker) ? "active" : ""}`} href={path} key={path}><Icon size={15} />{label}</Link>)}<div className="side-footer">OPEN SOURCE INTELLIGENCE<br />Evidence before estimates · v0.1</div></nav>
       <main className="content">{error && <div className="notice" role="alert">The data API is unavailable ({error}). Start the backend and <button className="btn secondary" onClick={() => setRefresh((x) => x + 1)}>Retry</button></div>}
+        {partialError && <div className="notice" role="status">{partialError} <button className="btn secondary" onClick={() => setRefresh((x) => x + 1)}>Retry</button></div>}
         {!overview ? <><div className="skeleton" style={{ width: "40%", height: 30 }} /><div className="grid4">{[1, 2, 3, 4].map((x) => <div className="kpi" key={x}><div className="skeleton" /><div className="skeleton" /></div>)}</div></> :
-          ticker ? <CompanyPage company={detail} /> : pathname === "/companies" ? <CompaniesPage rows={overview.companies} /> : pathname === "/activity" ? <ActivityPage events={activity} /> : pathname === "/compare" ? <ComparePage rows={overview.companies} /> : pathname === "/wallets" ? <WalletPage rows={overview.companies} /> : pathname === "/graph" ? <GraphPage graph={graph} /> : pathname === "/simulator" ? <SimulatorPage rows={overview.companies} price={overview.btc_price_usd} /> : pathname === "/reports" ? <ReportsPage rows={overview.companies} /> : pathname === "/methodology" ? <MethodologyPage /> : <OverviewPage data={overview} events={activity} />}
+          ticker ? detailErrorTicker === ticker ? <div className="notice" role="alert">Company data is unavailable. <button className="btn secondary" onClick={() => setRefresh((x) => x + 1)}>Retry</button></div> : <CompanyPage company={detail?.ticker === ticker ? detail : null} /> : pathname === "/companies" ? <CompaniesPage rows={overview.companies} /> : pathname === "/activity" ? <ActivityPage events={activity} /> : pathname === "/compare" ? <ComparePage rows={overview.companies} /> : pathname === "/wallets" ? <WalletPage rows={overview.companies} /> : pathname === "/graph" ? <GraphPage graph={graph} /> : pathname === "/simulator" ? <SimulatorPage rows={overview.companies} price={overview.btc_price_usd} /> : pathname === "/reports" ? <ReportsPage rows={overview.companies} /> : pathname === "/methodology" ? <MethodologyPage /> : <OverviewPage data={overview} events={activity} />}
       </main></div></div>;
 }
 

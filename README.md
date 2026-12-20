@@ -39,6 +39,7 @@ Captured with Playwright from the running Next.js application and FastAPI backen
 - Database-backed evidence graph with source URLs and an interactive Cytoscape explorer.
 - Company search, filters, comparison, activity timeline, wallet attribution status, methodology and HTML/PDF/CSV/JSON exports.
 - Read-only FastAPI API, SQLite local mode, PostgreSQL Compose configuration, bounded source collectors, retry logic, and deterministic plus live tests.
+- A stale BTC-price marker, partial-data fallbacks when the activity or graph endpoint fails, and a per-process API request limit.
 
 ### Dashboard and company intelligence
 
