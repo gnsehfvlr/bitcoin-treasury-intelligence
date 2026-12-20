@@ -33,6 +33,7 @@ from .analytics import (
 from .db import Base, SessionLocal, engine
 from .models import Company, Event, Financial, Holding, Price, Wallet
 from .seed import seed
+from .security import RateLimitMiddleware
 
 logger = logging.getLogger("bti")
 logging.basicConfig(
@@ -207,6 +208,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title="Bitcoin Treasury Intelligence API", version="0.1.0", lifespan=lifespan
 )
+app.add_middleware(RateLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

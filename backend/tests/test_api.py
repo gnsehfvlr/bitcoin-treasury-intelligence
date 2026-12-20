@@ -57,6 +57,10 @@ def test_overview_and_source_provenance():
         assert all(
             row["source"]["url"].startswith("https://") for row in data["companies"]
         )
+        assert all(
+            row["source"]["checked_at"].startswith("2026-12-21")
+            for row in data["companies"]
+        )
     app.dependency_overrides.clear()
 
 

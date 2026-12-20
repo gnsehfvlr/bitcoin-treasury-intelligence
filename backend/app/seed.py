@@ -1,4 +1,5 @@
 from decimal import Decimal
+from datetime import datetime, timezone
 from sqlalchemy import select
 from .models import Company, Evidence, Event, Financial, Holding
 
@@ -108,7 +109,13 @@ def seed(db):
         item = db.scalar(select(Evidence).where(Evidence.url == row[0]))
         if item is None:
             item = Evidence(
-                url=row[0], publisher=row[1], title=row[2], source_type=row[3]
+                url=row[0],
+                publisher=row[1],
+                title=row[2],
+                source_type=row[3],
+                # Curated records were reviewed on this date. A fresh deployment
+                # must not imply that sources were rechecked at startup.
+                checked_at=datetime(2026, 12, 21, tzinfo=timezone.utc),
             )
             db.add(item)
             db.flush()

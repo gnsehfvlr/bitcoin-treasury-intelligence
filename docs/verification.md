@@ -4,7 +4,7 @@ Verified on 2026-12-21. The public [GitHub Actions run 50668408220](https://gith
 
 | Check | Command or job | Observed result |
 | --- | --- | --- |
-| Backend deterministic tests | `PYTHONPATH=backend python -m pytest backend/tests -m 'not live' -q` | 17 passed, 4 deselected locally and in CI |
+| Backend deterministic tests | `PYTHONPATH=backend python -m pytest backend/tests -m 'not live' -q` | 19 passed, 4 deselected locally after rate-limit checks; 17 passed in the first CI run |
 | Live source integration tests | `PYTHONPATH=backend python -m pytest backend/tests/test_live.py -q` | 3 passed, 1 skipped locally; SEC Company Facts needs a real operator User-Agent and reachable SEC endpoint |
 | Frontend unit tests | `cd frontend && npm run test` | 2 passed locally and in CI |
 | Browser E2E | `cd frontend && npx playwright test` with both servers running | 6 passed locally and in CI |
